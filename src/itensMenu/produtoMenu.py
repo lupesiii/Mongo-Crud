@@ -25,6 +25,7 @@ from cli import (
 from lib.inquirrerPy import verificarEmail, verificarVazio
 from models.ErroException import ErroException
 from models.Vendedor import Vendedor, VendedorProduto
+from session import sessao
 
 
 def menuProduto():
@@ -50,10 +51,9 @@ def menuProduto():
 
         match opcao:
             case 1:
-                email, senha = promptLogin()
                 try:
-                    loginUsuario(email, senha)
-                    vendedor = buscarVendedor(email, False)
+                    usuarioAtual = sessao.usuarioAtual()
+                    vendedor = buscarVendedor(usuarioAtual.email, False)
                     vendedorProduto = VendedorProduto(
                         vendedor_id=vendedor.id, nome_loja=vendedor.nomeLoja
                     )
@@ -75,11 +75,9 @@ def menuProduto():
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 4:
-                email, senha = promptLogin()
-
                 try:
-                    loginUsuario(email, senha)
-                    vendedor = buscarVendedor(email, False)
+                    usuarioAtual = sessao.usuarioAtual()
+                    vendedor = buscarVendedor(usuarioAtual.email, False)
                     produtoId = printarProdutosCadastrados(vendedor.produtosCadastrados)
                     produto = buscarProdutoPorId(produtoId)
                     produtoUpdate = getProdutoUpdate(produto)
@@ -87,11 +85,9 @@ def menuProduto():
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 5:
-                email, senha = promptLogin()
-
                 try:
-                    loginUsuario(email, senha)
-                    vendedor = buscarVendedor(email, False)
+                    usuarioAtual = sessao.usuarioAtual()
+                    vendedor = buscarVendedor(usuarioAtual.email, False)
                     produtoId = printarProdutosCadastrados(vendedor.produtosCadastrados)
                     deletarProdutoTransaction(vendedor, produtoId)
                 except ErroException as e:

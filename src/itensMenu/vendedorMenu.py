@@ -15,6 +15,7 @@ from lib.inquirrerPy import verificarEmail, verificarVazio
 from models.ErroException import ErroException
 from models.Vendedor import Vendedor
 from bson import ObjectId
+from session import sessao
 
 
 def menuVendedor():
@@ -40,9 +41,8 @@ def menuVendedor():
 
         match opcao:
             case 1:
-                email, senha = promptLogin()
                 try:
-                    usuario = loginUsuario(email, senha)
+                    usuarioAtual = sessao.usuarioAtual()
                     nomeLoja = (
                         inquirer.text(  # pyright: ignore[reportPrivateImportUsage]
                             message="Digite o nome da loja: ", validate=verificarVazio
@@ -52,7 +52,7 @@ def menuVendedor():
                     vendedor = Vendedor(
                         _id=str(ObjectId()),
                         nome_loja=nomeLoja,
-                        usuario_id=usuario.id,
+                        usuario_id=usuarioAtual.id,
                         produtos_cadastrados=[],
                         vendas=[],
                     )
@@ -73,19 +73,17 @@ def menuVendedor():
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 4:
-                email, senha = promptLogin()
                 try:
-                    loginUsuario(email, senha)
-                    vendedor = buscarVendedor(email, False)
+                    usuarioAtual = sessao.usuarioAtual()
+                    vendedor = buscarVendedor(usuarioAtual.email, False)
                     nomeLoja = getVendedorUpdate(vendedor.nomeLoja)
                     atualizarVendedor(vendedor.id, nomeLoja)
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 5:
-                email, senha = promptLogin()
                 try:
-                    loginUsuario(email, senha)
-                    deletarVendedor(email, None)
+                    usuarioAtual = sessao.usuarioAtual()
+                    deletarVendedor(usuarioAtual.email, None)
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 6:

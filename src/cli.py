@@ -438,19 +438,17 @@ def selecionarProdutosCadastrados(produtosCadastrados: list[ProdutosCadastrados]
 
     opcoes = [Choice(value=pod.produtoId, name=pod.nome) for pod in produtosCadastrados]
 
-    produtosCadastradosSelecionados = (
-        inquirer.checkbox(  # pyright: ignore[reportPrivateImportUsage]
+    produtosCadastradosSelecionados = inquirer.checkbox(  # pyright: ignore[reportPrivateImportUsage]
             message="Selecione os enderecos que deseja remover (Tab):",
             choices=opcoes,
         ).execute()
-    )
 
     return produtosCadastradosSelecionados
 
 
 def selecionarProduto(produtos: list[Produto]):
-    produto = inquirer.select(  # pyright: ignore[reportPrivateImportUsage]
-        message="Selecione o produto desejado: ",
+    produtosSelecionados = inquirer.checkbox(  # pyright: ignore[reportPrivateImportUsage]
+        message="Selecione os produtos desejados (Tab):",
         choices=[
             Choice(
                 value=p,
@@ -461,7 +459,7 @@ def selecionarProduto(produtos: list[Produto]):
         ],
     ).execute()
 
-    return produto
+    return produtosSelecionados
 
 
 def selecionarEnderecoEntrega(enderecos: list[Endereco]):

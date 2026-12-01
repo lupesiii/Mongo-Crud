@@ -14,8 +14,8 @@ def existeCompra(compraId: str):
         raise ErroException("Valor nulo não é aceito")
 
     try:
-        compraEncontrada = db.compras.find_one({"_id": ObjectId(compraId)})
-        if compraEncontrada is None:
+        compraEncontrada = list(db.compras.find_one({"_id": ObjectId(compraId)}))
+        if not compraEncontrada:
             return False
         return True
     except Exception:
@@ -28,8 +28,8 @@ def buscarCompra(compraId: str, allow_print=True):
         raise ErroException("Valor nulo é inválido")
 
     try:
-        compraEncontrada = db.compras.find_one({"_id": ObjectId(compraId)})
-        if compraEncontrada is None:
+        compraEncontrada = list(db.compras.find_one({"_id": ObjectId(compraId)})    )
+        if not compraEncontrada:
             raise ErroException("Compra não encontrada")
 
         compra = Compra.model_validate(compraEncontrada)
@@ -51,10 +51,10 @@ def buscarComprasPorUsuario(usuarioId: str):
         raise ErroException("Valor nulo não é permitido")
 
     try:
-        comprasEncontradas = db.compras.find({"id_usuario": usuarioId}).sort(
+        comprasEncontradas = list(db.compras.find({"id_usuario": usuarioId}).sort(
             "data_compra"
-        )
-        if comprasEncontradas is None:
+        ))
+        if not comprasEncontradas:
             raise ErroException("Nenhuma compra encontrada")
     except ErroException:
         raise
@@ -71,8 +71,8 @@ def buscarComprasPorUsuario(usuarioId: str):
 
 def buscarTodasCompras():
     try:
-        comprasEncontradas = db.compras.find().sort("data_compra")
-        if comprasEncontradas is None:
+        comprasEncontradas = list(db.compras.find().sort("data_compra"))
+        if not comprasEncontradas:
             raise ErroException("Nenhuma compra encontrada")
     except Exception:
         raise ErroException("Erro ao buscar compras")

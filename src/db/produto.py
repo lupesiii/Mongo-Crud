@@ -17,8 +17,8 @@ def existeProduto(produtoId: str):
         raise ErroException("Valor nulo não é aceito")
 
     try:
-        produtoEncontrado = db.produtos.find({"_id": ObjectId(produtoId)})
-        if produtoEncontrado is None:
+        produtoEncontrado = list(db.produtos.find({"_id": ObjectId(produtoId)}))
+        if not produtoEncontrado:
             return False
         return True
     except Exception:
@@ -31,10 +31,10 @@ def buscarProdutos(nome: str):
         raise ErroException("Valor nulo não é permitido")
 
     try:
-        produtosEncontrados = db.produtos.find(
+        produtosEncontrados = list(db.produtos.find(
             {"nome": {"$regex": re.compile(nome, re.IGNORECASE)}}
-        )
-        if produtosEncontrados is None:
+        ))
+        if not produtosEncontrados:
             raise ErroException("Nenhum produto encontrado")
     except ErroException:
         raise
@@ -55,8 +55,8 @@ def buscarProdutoPorId(produtoId: str):
         raise ErroException("Valor nulo é inválido")
 
     try:
-        produtoEncontrado = db.produtos.find_one({"_id": ObjectId(produtoId)})
-        if produtoEncontrado is None:
+        produtoEncontrado = list(db.produtos.find_one({"_id": ObjectId(produtoId)}))
+        if not produtoEncontrado:
             raise ErroException("Produto não encontrado")
 
         produto = Produto.model_validate(produtoEncontrado)
@@ -76,10 +76,10 @@ def buscarProdutosParaCompra(nome: str):
         raise ErroException("Valor nulo não é permitido")
 
     try:
-        produtosEncontrados = db.produtos.find(
+        produtosEncontrados = list(db.produtos.find(
             {"nome": {"$regex": re.compile(nome, re.IGNORECASE)}}
-        )
-        if produtosEncontrados is None:
+        ))
+        if not produtosEncontrados:
             raise ErroException("Nenhum produto encontrado")
     except ErroException:
         raise
@@ -100,8 +100,8 @@ def buscarProdutosParaCompra(nome: str):
 
 def buscarTodosProdutos(allowPrint=True):
     try:
-        produtosEncontrados = db.produtos.find().sort("nome")
-        if produtosEncontrados is None:
+        produtosEncontrados = list(db.produtos.find().sort("nome"))
+        if not produtosEncontrados:
             raise ErroException("Nenhum produto encontrado")
     except ErroException:
         raise

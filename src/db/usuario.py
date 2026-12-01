@@ -41,8 +41,8 @@ def existeUsuario(email: str):
         raise ErroException("Valor nulo não é aceito")
 
     try:
-        usuarioEncontrado = db.usuarios.find({"email": email})
-        if usuarioEncontrado is None:
+        usuarioEncontrado = list(db.usuarios.find({"email": email}))
+        if not usuarioEncontrado:
             return False
         return True
     except Exception:
@@ -80,8 +80,8 @@ def buscarUsuarioId(email: str):
         raise ErroException("Valor nulo não é permitido")
 
     try:
-        usuarioEncontrado = db.usuarios.find_one({"email": email})
-        if usuarioEncontrado is None:
+        usuarioEncontrado = list(db.usuarios.find_one({"email": email}))
+        if not usuarioEncontrado:
             raise ErroException("Usuário não encontrado")
 
         usuario = Usuario.model_validate(usuarioEncontrado)
@@ -97,8 +97,8 @@ def buscarUsuarioId(email: str):
 
 def buscarTodosUsuarios():
     try:
-        usuariosEncontrados = db.usuarios.find().sort("nome")
-        if usuariosEncontrados is None:
+        usuariosEncontrados = list(db.usuarios.find().sort("nome"))
+        if not usuariosEncontrados:
             console.print(
                 Panel.fit(
                     "Nenhum usuário encontrado",
@@ -228,15 +228,15 @@ def adicionarFavotito(vetorProdutos: list[Produto], email: str):
             raise ErroException("Produto não existe")
 
         try:
-            favoritos.append(
-                Favorito(
+            favorito = Favorito(
                     id_produto=produto.id,
                     nome=produto.nome,
                     imagem=produto.imagem,
                     precoEmCentavos=produto.precoEmCentavos,
                 )
-            )
-        except ValidationError:
+            favoritos.append(favorito.model_dump(by_alias=True))
+        except ValidationError as e:
+            print(f"Erro ao validar produto {produto.id}: {e}")
             continue
 
     try:
@@ -254,7 +254,8 @@ def adicionarFavotito(vetorProdutos: list[Produto], email: str):
 
     except ErroException:
         raise
-    except Exception:
+    except Exception as e:
+        print(f"Erro ao adicionar favoritos ao usuário: {e}")
         raise ErroException("Erro ao adicionar favoritos ao usuário")
 
     console.print(

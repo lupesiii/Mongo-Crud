@@ -5,10 +5,10 @@ class Sessao:
     def __init__(self) -> None:
         self.usuario: Usuario | None = None
 
-    def entrar(self, usuario: Usuario) -> None:
+    def entrar(self, usuario: Usuario):
         self.usuario = usuario
 
-    def sair(self) -> None:
+    def sair(self):
         self.usuario = None
 
     def usuarioAtual(self) -> Usuario:

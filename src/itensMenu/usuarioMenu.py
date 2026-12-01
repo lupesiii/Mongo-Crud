@@ -2,9 +2,7 @@ from InquirerPy import inquirer
 from InquirerPy.base.control import Choice
 from cli import (
     exibirErro,
-    promptLogin,
     getUsuarioUpdate,
-    promptUsuario,
     selecionarProduto,
 )
 from db.produto import buscarTodosProdutos
@@ -12,13 +10,10 @@ from db.transactions import deletarUsuarioTransaction
 from db.usuario import (
     buscarTodosUsuarios,
     buscarUsuario,
-    cadastrarUsuario,
-    deletarUsuario,
-    loginUsuario,
     atualizarUsuario,
     adicionarFavotito,
 )
-from lib.inquirrerPy import verificarEmail, verificarVazio
+from lib.inquirrerPy import verificarEmail
 from lib.rich import console
 from rich.panel import Panel
 from models.ErroException import ErroException
@@ -65,23 +60,20 @@ def menuUsuario():
                     usuarioAtual = sessao.usuarioAtual()
                     usuarioUpdate = getUsuarioUpdate(usuarioAtual)
                     atualizarUsuario(usuarioUpdate, usuarioAtual.id)
-                except (ErroException, RuntimeError) as e:
-                    mensagem = e.mensagem if isinstance(e, ErroException) else str(e)
-                    exibirErro(mensagem)
+                except (ErroException) as e:
+                    exibirErro(e.mensagem)
             case 7:
-                email, senha = promptLogin()
                 try:
-                    loginUsuario(email, senha)
+                    usuarioAtual = sessao.usuarioAtual()
                     produtos = buscarTodosProdutos(False)
                     produtosSelecionados = selecionarProduto(produtos)
-                    adicionarFavotito(produtosSelecionados, email)
+                    adicionarFavotito(produtosSelecionados, usuarioAtual.email)
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 5:
-                email, senha = promptLogin()
                 try:
-                    loginUsuario(email, senha)
-                    deletarUsuarioTransaction(email)
+                    usuarioAtual = sessao.usuarioAtual()
+                    deletarUsuarioTransaction(usuarioAtual.email)
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 6:

@@ -21,6 +21,7 @@ from db.usuario import buscarUsuario, buscarUsuarioId, loginUsuario
 from lib.inquirrerPy import verificarEmail, verificarVazio
 from lib.rich import console
 from models.ErroException import ErroException
+from session import sessao
 
 
 def menuCompras():
@@ -46,11 +47,8 @@ def menuCompras():
 
         match opcao:
             case 1:
-                email, senha = promptLogin()
                 try:
-                    usuario = loginUsuario(email, senha)
-                    usuario = buscarUsuario(email, False)
-
+                    usuarioAtual = sessao.usuarioAtual()
                     nomeProduto = (
                         inquirer.text(  # pyright: ignore[reportPrivateImportUsage]
                             message="Que produto deseja comprar: ",
@@ -60,10 +58,10 @@ def menuCompras():
                     produtos = buscarProdutosParaCompra(nomeProduto)
                     produto = selecionarProduto(produtos)
 
-                    enderecoEntregaId = selecionarEnderecoEntrega(usuario.enderecos)
+                    enderecoEntregaId = selecionarEnderecoEntrega(usuarioAtual.enderecos)
 
                     compra = getCompra(
-                        usuario.id, usuario.nome, produto, enderecoEntregaId
+                        usuarioAtual.id, usuarioAtual.nome, produto, enderecoEntregaId
                     )
                     cadastrarCompraTransaction(compra)
                 except ErroException as e:
@@ -83,36 +81,33 @@ def menuCompras():
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 4:
-                email, senha = promptLogin()
                 compraId = inquirer.text(  # pyright: ignore[reportPrivateImportUsage]
                     message="Digite o id da compra: ", validate=verificarVazio
                 ).execute()
 
                 try:
-                    usuarioId = loginUsuario(email, senha)
-                    usuario = buscarUsuario(email, False)
+                    usuarioAtual = sessao.usuarioAtual()
                     compra = buscarCompra(compraId, False)
 
-                    if usuarioId != compra.usuarioId:
+                    if usuarioAtual.id != compra.usuarioId:
                         raise ErroException(
                             "Você não tem permissão para atualizar essa compra"
                         )
 
-                    compraUpdate = getCompraUpdate(compra, usuario.enderecos)
+                    compraUpdate = getCompraUpdate(compra, usuarioAtual.enderecos)
                     atualizarCompra(compraUpdate, compraId)
                 except ErroException as e:
                     exibirErro(e.mensagem)
             case 5:
-                email, senha = promptLogin()
                 compraId = inquirer.text(  # pyright: ignore[reportPrivateImportUsage]
                     message="Digite o id da compra: ", validate=verificarVazio
                 ).execute()
 
                 try:
-                    usuarioId = loginUsuario(email, senha)
+                    usuarioAtual = sessao.usuarioAtual()
                     compra = buscarCompra(compraId, False)
 
-                    if usuarioId != compra.usuarioId:
+                    if usuarioAtual.id != compra.usuarioId:
                         raise ErroException(
                             "Você não tem permissão para atualizar essa compra"
                         )

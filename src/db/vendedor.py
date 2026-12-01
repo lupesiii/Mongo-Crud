@@ -18,8 +18,8 @@ def existeVendedor(usuarioId: str):
         raise ErroException("Valor nulo não é permitido")
 
     try:
-        vendedorEncontrado = db.vendedores.find({"usuario_id": usuarioId})
-        if vendedorEncontrado is None:
+        vendedorEncontrado = list(db.vendedores.find({"usuario_id": usuarioId}))
+        if not vendedorEncontrado:
             return False
         return True
     except Exception:
@@ -33,12 +33,12 @@ def buscarVendedor(email: str, allow_print=True):
         raise ErroException("Valor nulo não é permitido")
 
     try:
-        usuarioEncontrado = db.usuarios.find_one({"email": email})
-        if usuarioEncontrado is None:
+        usuarioEncontrado = list(db.usuarios.find_one({"email": email}))
+        if not usuarioEncontrado:
             raise ErroException("Usuário não existente")
 
-        usuario = dict(usuarioEncontrado)
-        vendedor = db.vendedores.find_one({"usuario_id": str(usuario.get("_id"))})
+        usuario = dict(usuarioEncontrado[0])
+        vendedor = list(db.vendedores.find_one({"usuario_id": str(usuario.get("_id"))}))
 
         if not vendedor:
             raise ErroException("Vendedor não encontrado")
